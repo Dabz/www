@@ -1,0 +1,236 @@
+---
+type BlogPost = {
+	frontmatter: {
+		title: string;
+		description?: string;
+		pubDate?: Date | string;
+		tags?: string[];
+	};
+	slug: string;
+};
+
+const postModules = import.meta.glob('./posts/*.md', { eager: true }) as Record<string, Omit<BlogPost, 'slug'>>;
+const posts = Object.entries(postModules)
+	.map(([path, post]) => ({
+		...post,
+		slug: path.split('/').pop()?.replace(/\.md$/, '') ?? '',
+	}))
+	.sort((a, b) => {
+		const aDate = a.frontmatter.pubDate ? new Date(a.frontmatter.pubDate).getTime() : 0;
+		const bDate = b.frontmatter.pubDate ? new Date(b.frontmatter.pubDate).getTime() : 0;
+
+		return bDate - aDate;
+	});
+
+const formatDate = (date?: Date | string) => {
+	if (!date) return 'Field notes';
+
+	return new Intl.DateTimeFormat('en', {
+		month: 'short',
+		day: 'numeric',
+		year: 'numeric',
+	}).format(new Date(date));
+};
+---
+
+<main class="blog-page">
+	<section class="blog-hero" aria-labelledby="blog-title">
+		<p class="eyebrow">Mountain Notes</p>
+		<h1 id="blog-title">Blogs</h1>
+		<p class="intro">
+			Technical field notes, experiments, and lessons learned from building practical systems in the clouds.
+		</p>
+	</section>
+
+	<section class="posts" aria-label="Blog posts">
+		{posts.length > 0 ? posts.map((post) => (
+			<a class="post-card" href={`/blogs/${post.slug}`}>
+				<div class="snow-cap" aria-hidden="true"></div>
+				<p class="post-date">{formatDate(post.frontmatter.pubDate)}</p>
+				<h2>{post.frontmatter.title}</h2>
+				{post.frontmatter.description && <p class="description">{post.frontmatter.description}</p>}
+				{post.frontmatter.tags && post.frontmatter.tags.length > 0 && (
+					<ul class="tags" aria-label="Tags">
+						{post.frontmatter.tags.map((tag) => <li>{tag}</li>)}
+					</ul>
+				)}
+			</a>
+		)) : (
+			<div class="empty-state">
+				<h2>No posts yet</h2>
+				<p>Add Markdown files in <code>src/blogs/posts/*.md</code> to publish blog entries here.</p>
+			</div>
+		)}
+	</section>
+</main>
+
+<style>
+	.blog-page {
+		position: relative;
+		z-index: 1;
+		width: min(1120px, calc(100% - 2rem));
+		min-height: 100vh;
+		margin: 0 auto;
+		padding: 9rem 0 6rem;
+	}
+
+	.blog-hero {
+		max-width: 780px;
+		margin-bottom: 3rem;
+		padding: clamp(2rem, 5vw, 4rem);
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		border-radius: 28px;
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(225, 246, 255, 0.72));
+		box-shadow: 0 24px 70px rgba(44, 62, 80, 0.12);
+		backdrop-filter: blur(14px);
+	}
+
+	.eyebrow {
+		margin: 0 0 0.85rem;
+		color: #5a6c7d;
+		font-size: 0.82rem;
+		font-weight: 700;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+	}
+
+	h1,
+	h2 {
+		font-family: 'Playfair Display', serif;
+		color: #2c3e50;
+	}
+
+	h1 {
+		margin: 0;
+		font-size: clamp(3.5rem, 9vw, 7rem);
+		line-height: 0.9;
+		text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.08);
+	}
+
+	.intro {
+		max-width: 620px;
+		margin: 1.4rem 0 0;
+		color: #5a6c7d;
+		font-size: clamp(1.1rem, 2vw, 1.35rem);
+		line-height: 1.7;
+	}
+
+	.posts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: 1.5rem;
+	}
+
+	.post-card,
+	.empty-state {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.72);
+		border-radius: 22px;
+		background: rgba(255, 255, 255, 0.88);
+		box-shadow: 0 14px 42px rgba(44, 62, 80, 0.11);
+		backdrop-filter: blur(12px);
+	}
+
+	.post-card {
+		display: block;
+		min-height: 285px;
+		padding: 3.25rem 2rem 2rem;
+		color: inherit;
+		text-decoration: none;
+		transition: box-shadow 0.25s ease, transform 0.25s ease;
+	}
+
+	.post-card::after {
+		content: '';
+		position: absolute;
+		right: -12%;
+		bottom: -3rem;
+		width: 72%;
+		height: 10rem;
+		background: linear-gradient(135deg, transparent 0 36%, rgba(255, 255, 255, 0.92) 36% 43%, rgba(135, 111, 92, 0.34) 43% 58%, transparent 58%);
+		clip-path: polygon(0 100%, 34% 28%, 48% 64%, 65% 0, 100% 100%);
+		opacity: 0.58;
+		pointer-events: none;
+	}
+
+	.post-card:hover {
+		box-shadow: 0 20px 58px rgba(44, 62, 80, 0.16);
+		transform: translateY(-6px);
+	}
+
+	.snow-cap {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 1.1rem;
+		background: linear-gradient(90deg, #ffffff, #d7f4ff, #ffffff);
+	}
+
+	.post-date {
+		margin: 0 0 1.25rem;
+		color: #5a6c7d;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.post-card h2,
+	.empty-state h2 {
+		margin: 0;
+		font-size: clamp(1.8rem, 4vw, 2.45rem);
+		line-height: 1.05;
+	}
+
+	.description,
+	.empty-state p {
+		margin: 1rem 0 0;
+		color: #5a6c7d;
+		font-size: 1rem;
+		line-height: 1.7;
+	}
+
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tags li {
+		padding: 0.42rem 0.7rem;
+		border: 1px solid rgba(44, 62, 80, 0.08);
+		border-radius: 999px;
+		background: rgba(224, 246, 255, 0.74);
+		color: #456174;
+		font-size: 0.78rem;
+		font-weight: 700;
+	}
+
+	.empty-state {
+		grid-column: 1 / -1;
+		padding: 2rem;
+	}
+
+	.empty-state code {
+		padding: 0.15rem 0.35rem;
+		border-radius: 0.35rem;
+		background: rgba(224, 246, 255, 0.8);
+	}
+
+	@media (max-width: 640px) {
+		.blog-page {
+			width: min(100% - 1rem, 36rem);
+			padding-top: 7.5rem;
+		}
+
+		.blog-hero,
+		.post-card {
+			border-radius: 20px;
+		}
+	}
+</style>

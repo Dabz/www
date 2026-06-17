@@ -1,0 +1,162 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+	const posts = import.meta.glob('../../blogs/posts/*.md', { eager: true });
+
+	return Object.entries(posts).map(([path, post]) => ({
+		params: { slug: path.split('/').pop()?.replace(/\.md$/, '') },
+		props: { post },
+	}));
+}
+
+const { post } = Astro.props;
+const { Content } = post;
+const { title, description, pubDate, tags = [] } = post.frontmatter;
+const formattedDate = pubDate
+	? new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(pubDate))
+	: 'Field notes';
+---
+
+<Layout title={`${title} | Damien Gasparina`}>
+	<main class="post-page">
+		<a class="back-link" href="/blogs">Back to blogs</a>
+		<article class="post-shell">
+			<header class="post-header">
+				<p class="post-date">{formattedDate}</p>
+				<h1>{title}</h1>
+				{description && <p class="description">{description}</p>}
+				{tags.length > 0 && (
+					<ul class="tags" aria-label="Tags">
+						{tags.map((tag) => <li>{tag}</li>)}
+					</ul>
+				)}
+			</header>
+			<div class="content">
+				<Content />
+			</div>
+		</article>
+	</main>
+</Layout>
+
+<style>
+	.post-page {
+		position: relative;
+		z-index: 1;
+		width: min(860px, calc(100% - 2rem));
+		min-height: 100vh;
+		margin: 0 auto;
+		padding: 9rem 0 6rem;
+	}
+
+	.back-link {
+		display: inline-flex;
+		margin-bottom: 1rem;
+		padding: 0.75rem 1rem;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.72);
+		box-shadow: 0 8px 24px rgba(44, 62, 80, 0.1);
+		color: #2c3e50;
+		font-weight: 700;
+		text-decoration: none;
+		backdrop-filter: blur(12px);
+	}
+
+	.post-shell {
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.72);
+		border-radius: 28px;
+		background: rgba(255, 255, 255, 0.9);
+		box-shadow: 0 24px 70px rgba(44, 62, 80, 0.13);
+		backdrop-filter: blur(14px);
+	}
+
+	.post-header {
+		padding: clamp(2rem, 5vw, 4rem);
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(225, 246, 255, 0.78));
+	}
+
+	h1 {
+		margin: 0;
+		color: #2c3e50;
+		font-family: 'Playfair Display', serif;
+		font-size: clamp(2.75rem, 7vw, 5.75rem);
+		line-height: 0.95;
+	}
+
+	.post-date {
+		margin: 0 0 1.25rem;
+		color: #5a6c7d;
+		font-size: 0.82rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.description {
+		max-width: 640px;
+		margin: 1.25rem 0 0;
+		color: #5a6c7d;
+		font-size: 1.18rem;
+		line-height: 1.7;
+	}
+
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tags li {
+		padding: 0.42rem 0.7rem;
+		border: 1px solid rgba(44, 62, 80, 0.08);
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.72);
+		color: #456174;
+		font-size: 0.78rem;
+		font-weight: 700;
+	}
+
+	.content {
+		padding: clamp(2rem, 5vw, 4rem);
+		color: #415769;
+		font-size: 1.08rem;
+		line-height: 1.8;
+	}
+
+	.content :global(h2),
+	.content :global(h3) {
+		margin: 2rem 0 0.75rem;
+		color: #2c3e50;
+		font-family: 'Playfair Display', serif;
+	}
+
+	.content :global(p) {
+		margin: 0 0 1.25rem;
+	}
+
+	.content :global(a) {
+		color: #256f91;
+		font-weight: 700;
+	}
+
+	.content :global(code) {
+		padding: 0.15rem 0.35rem;
+		border-radius: 0.35rem;
+		background: rgba(224, 246, 255, 0.8);
+	}
+
+	@media (max-width: 640px) {
+		.post-page {
+			width: min(100% - 1rem, 36rem);
+			padding-top: 7.5rem;
+		}
+
+		.post-shell {
+			border-radius: 20px;
+		}
+	}
+</style>

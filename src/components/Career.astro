@@ -1,0 +1,345 @@
+<main class="career-page">
+  <section class="career-hero" aria-labelledby="career-title">
+    <p class="eyebrow" id="career-eyebrow">Field Experience</p>
+    <h1 id="career-title">Career Journey</h1>
+    <p class="intro" id="career-intro">
+      A practical path through developer platforms, data systems, AI infrastructure, and customer-facing engineering.
+    </p>
+  </section>
+
+  <section class="career" aria-label="Career timeline">
+    <div class="career-grid">
+      <div class="career-panel" id="cloudflare-panel">
+        <div class="career-panel-inner">
+          <div class="career-panel-front">
+            <h2>CLOUDFLARE</h2>
+            <p>Forward Deployed Engineer helping customers design, build, and launch production-grade applications on Cloudflare's developer platform.</p>
+          </div>
+          <div class="career-panel-back">
+            <ul>
+              <li>Partnering with customers to turn platform capabilities into production solutions</li>
+              <li>Building Workers, Durable Objects, storage, and AI integrations for real-world use cases</li>
+              <li>Translating customer needs into technical architectures and implementation plans</li>
+              <li>Creating demos, prototypes, and reference implementations for strategic engagements</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="career-panel" id="weaviate-panel">
+        <div class="career-panel-inner">
+          <div class="career-panel-front">
+            <h2>WEAVIATE</h2>
+            <p>Vector database specialist with expertise in AI-powered search, semantic understanding, and machine learning integration for intelligent applications.</p>
+          </div>
+          <div class="career-panel-back">
+            <ul>
+              <li>Assisting companies moving AI projects from POC to production</li>
+              <li>Selecting and fine-tuning embedding model to maximize accuracy and relevance</li>
+              <li>Designing, building, testing and deploying agentic workflow tailored to customer needs</li>
+              <li>Developing post-sales and pre-sales playbooks to support workshops and customer engagements</li>
+              <li>Designing and deploying demo applications to illustrate key use-cases and concepts</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="career-panel" id="confluent-panel">
+        <div class="career-panel-inner">
+          <div class="career-panel-front">
+            <h2>CONFLUENT</h2>
+            <p>Data streaming solutions expert specializing in Apache Kafka, real-time analytics, and event-driven architectures for scalable data platforms.</p>
+          </div>
+          <div class="career-panel-back">
+            <ul>
+              <li>Mentored teams on streaming data best practices</li>
+              <li>Implemented Kafka Streams integrations for enterprise systems</li>
+              <li>Optimized Kafka cluster performance and monitoring</li>
+              <li>Develop post-sales automation tooling</li>
+              <li>Assisting Confluent sales team scoping PS activities and defining customer architecture</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="career-panel" id="mongodb-panel">
+        <div class="career-panel-inner">
+          <div class="career-panel-front">
+            <h2>MONGODB</h2>
+            <p>Document database specialist with deep expertise in NoSQL architectures, data modeling, and high-performance database optimization.</p>
+          </div>
+          <div class="career-panel-back">
+            <ul>
+              <li>Designed scalable document database architectures</li>
+              <li>Implemented advanced indexing strategies for performance</li>
+              <li>Migrated legacy SQL systems to MongoDB</li>
+              <li>Developed data modeling patterns for complex applications</li>
+              <li>Led database optimization and tuning initiatives</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="career-panel" id="oracle-panel">
+        <div class="career-panel-inner">
+          <div class="career-panel-front">
+            <h2>ORACLE</h2>
+            <p>Enterprise database solutions expert with comprehensive experience in Oracle Cloud Infrastructure, database administration, and enterprise-scale deployments.</p>
+          </div>
+          <div class="career-panel-back">
+            <ul>
+              <li>Implemented Oracle Fusion Application solutions</li>
+              <li>Designed and implemented data integration job with Fusion Middleware</li>
+              <li>Performance tuning and sizing for applications</li>
+              <li>Assisted customers in large supply chain transformation</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="career-panel" id="freelance-panel">
+        <div class="career-panel-inner">
+          <div class="career-panel-front">
+            <h2>FREELANCE CONSULTANT</h2>
+            <p>Independent technology consultant specializing in iPhone development, backend and database architectures for diverse client projects and startups.</p>
+          </div>
+          <div class="career-panel-back">
+            <ul>
+              <li>Provided technical leadership for a new social media startup</li>
+              <li>Developed 5+ iOS applications and ensured their maintenance for multiple customers</li>
+              <li>Developed 20+ BI reports using Microsoft SSRS</li>
+              <li>Delivered custom training for OpenPortal ERP</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('animate');
+      }
+    });
+  }, {
+    threshold: 0.2,
+    rootMargin: '0px 0px -80px 0px'
+  });
+
+  [
+    document.getElementById('career-eyebrow'),
+    document.getElementById('career-title'),
+    document.getElementById('career-intro'),
+    document.getElementById('cloudflare-panel'),
+    document.getElementById('weaviate-panel'),
+    document.getElementById('confluent-panel'),
+    document.getElementById('mongodb-panel'),
+    document.getElementById('oracle-panel'),
+    document.getElementById('freelance-panel')
+  ].forEach(el => {
+    if (el) observer.observe(el);
+  });
+
+  document.querySelectorAll('.career-panel').forEach(panel => {
+    panel.addEventListener('click', () => {
+      panel.classList.toggle('flipped');
+    });
+  });
+</script>
+
+<style>
+  .career-page {
+    position: relative;
+    z-index: 1;
+    width: min(1200px, calc(100% - 2rem));
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 8.5rem 0 6rem;
+  }
+
+  .career-hero {
+    max-width: 780px;
+    margin-bottom: 3rem;
+    padding: clamp(2rem, 5vw, 4rem);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(225, 246, 255, 0.72));
+    box-shadow: 0 24px 70px rgba(44, 62, 80, 0.12);
+    backdrop-filter: blur(14px);
+  }
+
+  .eyebrow {
+    margin-bottom: 0.85rem;
+    color: #5a6c7d;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: all 0.8s ease;
+  }
+
+  h1,
+  h2 {
+    font-family: 'Playfair Display', serif;
+    color: #2c3e50;
+  }
+
+  h1 {
+    font-size: clamp(3.25rem, 8vw, 6.5rem);
+    line-height: 0.9;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.08);
+    opacity: 0;
+    transform: translateY(45px);
+    transition: all 1s ease 0.1s;
+  }
+
+  .intro {
+    max-width: 620px;
+    margin-top: 1.4rem;
+    color: #5a6c7d;
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    line-height: 1.7;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s ease 0.25s;
+  }
+
+  .career-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    width: 100%;
+  }
+
+  .career-panel {
+    height: 450px;
+    padding: 2.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 8px 32px rgba(44, 62, 80, 0.1);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    overflow: hidden;
+    opacity: 0;
+    perspective: 1000px;
+    position: relative;
+    text-align: center;
+    transform: translateY(50px) rotate3d(0, 1, 0, 20deg);
+    transform-style: preserve-3d;
+    transition: all 0.8s ease;
+  }
+
+  .career-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.6s ease;
+  }
+
+  .career-panel:hover::before {
+    left: 100%;
+  }
+
+  .career-panel:hover {
+    box-shadow: 0 15px 40px rgba(44, 62, 80, 0.16);
+    transform: translateY(-10px) rotate3d(0, 1, 0, 20deg);
+  }
+
+  .career-panel.animate {
+    opacity: 1;
+    transform: translateY(0) rotate3d(0, 1, 0, 20deg);
+  }
+
+  .career-panel-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+  }
+
+  .career-panel.flipped .career-panel-inner {
+    transform: rotateY(180deg);
+  }
+
+  .career-panel-front,
+  .career-panel-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .career-panel-back {
+    transform: rotateY(180deg);
+    padding: 1.5rem 0;
+  }
+
+  .career-panel.flipped .career-panel-front {
+    opacity: 0;
+  }
+
+  .career-panel.flipped .career-panel-back {
+    opacity: 1;
+  }
+
+  .career-panel h2 {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  .career-panel p {
+    color: #5a6c7d;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .career-panel-back ul {
+    list-style: kannada;
+    text-align: left;
+  }
+
+  .career-panel-back li {
+    position: relative;
+    margin-bottom: 0.5rem;
+    padding-left: 1rem;
+    color: #5a6c7d;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .eyebrow.animate,
+  h1.animate,
+  .intro.animate {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    .career-page {
+      width: min(100% - 1rem, 36rem);
+      padding-top: 7.5rem;
+    }
+
+    .career-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .career-hero,
+    .career-panel {
+      border-radius: 20px;
+    }
+  }
+</style>
