@@ -1,46 +1,90 @@
-# Astro Starter Kit: Basics
+# Damien Gasparina
 
-```sh
-npm create astro@latest -- --template basics
-```
+Personal website and blog built with Astro. The site is intentionally simple: static pages, MDX blog posts, and deployment on Cloudflare.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Stack
 
-## 🚀 Project Structure
+- [Astro](https://astro.build/) for the website
+- [MDX](https://mdxjs.com/) for blog posts
+- [Cloudflare adapter](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) for deployment
+- Cloudflare Workers for hosting static output
 
-Inside of your Astro project, you'll see the following folders and files:
+## Project Structure
 
 ```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+src/
+├── assets/              Static assets imported by Astro/MDX
+├── blogs/
+│   ├── index.astro      Blog listing
+│   └── posts/           Blog posts in MDX
+├── components/          Page-level components
+├── layouts/
+│   └── Layout.astro     Shared layout, navigation, and background scene
+└── pages/               Astro routes
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Development
 
-## 🧞 Commands
+Install dependencies:
 
-All commands are run from the root of the project, from a terminal:
+```sh
+npm install
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Start the dev server:
 
-## 👀 Want to learn more?
+```sh
+npm run dev
+```
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Build the static site:
+
+```sh
+npm run build
+```
+
+Preview a production build locally:
+
+```sh
+npm run preview
+```
+
+## Blog Posts
+
+Blog entries live in `src/blogs/posts/*.mdx`.
+
+Each post uses frontmatter:
+
+```mdx
+---
+title: "Building This Website"
+description: "How this website is designed with Astro, MDX blog posts, and static deployment on Cloudflare."
+pubDate: 2026-06-18
+tags:
+  - Astro
+  - MDX
+  - Cloudflare
+---
+
+Post content starts here.
+```
+
+Routes are generated automatically from the file name. For example:
+
+```text
+src/blogs/posts/building-this-website.mdx
+```
+
+is published at:
+
+```text
+/blogs/building-this-website/
+```
+
+## Deployment
+
+The project builds static output with Astro and deploys through Wrangler:
+
+```sh
+npm run deploy
+```
