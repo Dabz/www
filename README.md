@@ -51,7 +51,7 @@ npm run preview
 
 ## Blog Posts
 
-Blog entries live in `src/blogs/posts/*.mdx`.
+Blog entries live in the Astro content collection at `src/content/blog/*.mdx`.
 
 Each post uses frontmatter:
 
@@ -72,7 +72,7 @@ Post content starts here.
 Routes are generated automatically from the file name. For example:
 
 ```text
-src/blogs/posts/building-this-website.mdx
+src/content/blog/building-this-website.mdx
 ```
 
 is published at:

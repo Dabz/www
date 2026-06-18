@@ -6,7 +6,9 @@ import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
 export default defineConfig({
-  adapter: cloudflare(),
+  adapter: cloudflare({
+    imageService: "compile"
+  }),
   integrations: [mdx()],
   output: "static",
   fonts: [{ 

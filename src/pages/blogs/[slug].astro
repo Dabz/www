@@ -1,18 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-	const posts = import.meta.glob('../../blogs/posts/*.mdx', { eager: true });
+	const posts = await getCollection('blog');
 
-	return Object.entries(posts).map(([path, post]) => ({
-		params: { slug: path.split('/').pop()?.replace(/\.mdx$/, '') },
+	return posts.map((post) => ({
+		params: { slug: post.id.replace(/\.mdx$/, '') },
 		props: { post },
 	}));
 }
 
 const { post } = Astro.props;
-const { Content } = post;
-const { title, description, pubDate, tags = [] } = post.frontmatter;
+const { Content } = await render(post);
+const { title, description, pubDate, tags = [] } = post.data;
 const formattedDate = pubDate
 	? new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(pubDate))
 	: 'Field notes';

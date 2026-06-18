@@ -1,26 +1,25 @@
 ---
+import { getCollection } from 'astro:content';
+
 type BlogPost = {
-	frontmatter: {
+	id: string;
+	data: {
 		title: string;
 		description?: string;
 		pubDate?: Date | string;
 		tags?: string[];
 	};
-	slug: string;
 };
 
-const postModules = import.meta.glob('./posts/*.mdx', { eager: true }) as Record<string, Omit<BlogPost, 'slug'>>;
-const posts = Object.entries(postModules)
-	.map(([path, post]) => ({
-		...post,
-		slug: path.split('/').pop()?.replace(/\.mdx$/, '') ?? '',
-	}))
+const posts = (await getCollection('blog') as BlogPost[])
 	.sort((a, b) => {
-		const aDate = a.frontmatter.pubDate ? new Date(a.frontmatter.pubDate).getTime() : 0;
-		const bDate = b.frontmatter.pubDate ? new Date(b.frontmatter.pubDate).getTime() : 0;
+		const aDate = a.data.pubDate ? new Date(a.data.pubDate).getTime() : 0;
+		const bDate = b.data.pubDate ? new Date(b.data.pubDate).getTime() : 0;
 
 		return bDate - aDate;
 	});
+
+const getSlug = (post: BlogPost) => post.id.replace(/\.mdx$/, '');
 
 const formatDate = (date?: Date | string) => {
 	if (!date) return 'Field notes';
@@ -44,21 +43,21 @@ const formatDate = (date?: Date | string) => {
 
 	<section class="posts" aria-label="Blog posts">
 		{posts.length > 0 ? posts.map((post) => (
-			<a class="post-card" href={`/blogs/${post.slug}`}>
+			<a class="post-card" href={`/blogs/${getSlug(post)}`}>
 				<div class="snow-cap" aria-hidden="true"></div>
-				<p class="post-date">{formatDate(post.frontmatter.pubDate)}</p>
-				<h2>{post.frontmatter.title}</h2>
-				{post.frontmatter.description && <p class="description">{post.frontmatter.description}</p>}
-				{post.frontmatter.tags && post.frontmatter.tags.length > 0 && (
+				<p class="post-date">{formatDate(post.data.pubDate)}</p>
+				<h2>{post.data.title}</h2>
+				{post.data.description && <p class="description">{post.data.description}</p>}
+				{post.data.tags && post.data.tags.length > 0 && (
 					<ul class="tags" aria-label="Tags">
-						{post.frontmatter.tags.map((tag) => <li>{tag}</li>)}
+						{post.data.tags.map((tag) => <li>{tag}</li>)}
 					</ul>
 				)}
 			</a>
 		)) : (
 			<div class="empty-state">
 				<h2>No posts yet</h2>
-				<p>Add MDX files in <code>src/blogs/posts/*.mdx</code> to publish blog entries here.</p>
+				<p>Add MDX files in <code>src/content/blog/*.mdx</code> to publish blog entries here.</p>
 			</div>
 		)}
 	</section>
