@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getCollection, render } from 'astro:content';
+import { getTagSlug } from '../../lib/blog';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog');
@@ -29,7 +30,7 @@ const formattedDate = pubDate
 				{description && <p class="description">{description}</p>}
 				{tags.length > 0 && (
 					<ul class="tags" aria-label="Tags">
-						{tags.map((tag) => <li>{tag}</li>)}
+						{tags.map((tag) => <li><a href={`/blogs/tag/${getTagSlug(tag)}`}>{tag}</a></li>)}
 					</ul>
 				)}
 			</header>
@@ -111,7 +112,8 @@ const formattedDate = pubDate
 		list-style: none;
 	}
 
-	.tags li {
+	.tags a {
+		display: inline-flex;
 		padding: 0.42rem 0.7rem;
 		border: 1px solid rgba(44, 62, 80, 0.08);
 		border-radius: 999px;
@@ -119,6 +121,13 @@ const formattedDate = pubDate
 		color: #456174;
 		font-size: 0.78rem;
 		font-weight: 700;
+		text-decoration: none;
+		transition: background 0.2s ease, transform 0.2s ease;
+	}
+
+	.tags a:hover {
+		background: rgba(224, 246, 255, 0.92);
+		transform: translateY(-1px);
 	}
 
 	.content {

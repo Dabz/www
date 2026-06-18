@@ -1,25 +1,27 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPostSlug, getTagSlug, type BlogPost } from '../lib/blog';
 
-type BlogPost = {
-	id: string;
-	data: {
-		title: string;
-		description?: string;
-		pubDate?: Date | string;
-		tags?: string[];
-	};
+type Props = {
+	posts: BlogPost[];
+	allTags: { slug: string; label: string }[];
+	currentPage: number;
+	totalPages: number;
+	basePath: string;
+	selectedTag?: string;
+	selectedTagLabel?: string;
 };
 
-const posts = (await getCollection('blog') as BlogPost[])
-	.sort((a, b) => {
-		const aDate = a.data.pubDate ? new Date(a.data.pubDate).getTime() : 0;
-		const bDate = b.data.pubDate ? new Date(b.data.pubDate).getTime() : 0;
+const {
+	posts,
+	allTags,
+	currentPage,
+	totalPages,
+	basePath,
+	selectedTag,
+	selectedTagLabel,
+} = Astro.props;
 
-		return bDate - aDate;
-	});
-
-const getSlug = (post: BlogPost) => post.id.replace(/\.mdx$/, '');
+const pageHref = (page: number) => page === 1 ? basePath : `${basePath}/page/${page}`;
 
 const formatDate = (date?: Date | string) => {
 	if (!date) return 'Field notes';
@@ -35,25 +37,36 @@ const formatDate = (date?: Date | string) => {
 <main class="blog-page">
 	<section class="blog-hero" aria-labelledby="blog-title">
 		<p class="eyebrow">Mountain Notes</p>
-		<h1 id="blog-title">Blogs</h1>
+		<h1 id="blog-title">{selectedTagLabel ? selectedTagLabel : 'Blogs'}</h1>
 		<p class="intro">
-			Technical field notes, experiments, and lessons learned from building practical systems in the clouds.
+			{selectedTagLabel
+				? `Posts filtered by ${selectedTagLabel}.`
+				: 'Technical field notes, experiments, and lessons learned from building practical systems in the clouds.'}
 		</p>
 	</section>
 
+	{allTags.length > 0 && (
+		<nav class="tag-filters" aria-label="Filter blogs by tag">
+			<a href="/blogs" class:list={[{ active: !selectedTag }]}>All</a>
+			{allTags.map((tag) => (
+				<a href={`/blogs/tag/${tag.slug}`} class:list={[{ active: selectedTag === tag.slug }]}>{tag.label}</a>
+			))}
+		</nav>
+	)}
+
 	<section class="posts" aria-label="Blog posts">
 		{posts.length > 0 ? posts.map((post) => (
-			<a class="post-card" href={`/blogs/${getSlug(post)}`}>
+			<article class="post-card">
 				<div class="snow-cap" aria-hidden="true"></div>
 				<p class="post-date">{formatDate(post.data.pubDate)}</p>
-				<h2>{post.data.title}</h2>
+				<h2><a href={`/blogs/${getPostSlug(post)}`}>{post.data.title}</a></h2>
 				{post.data.description && <p class="description">{post.data.description}</p>}
 				{post.data.tags && post.data.tags.length > 0 && (
 					<ul class="tags" aria-label="Tags">
-						{post.data.tags.map((tag) => <li>{tag}</li>)}
+						{post.data.tags.map((tag) => <li><a href={`/blogs/tag/${getTagSlug(tag)}`}>{tag}</a></li>)}
 					</ul>
 				)}
-			</a>
+			</article>
 		)) : (
 			<div class="empty-state">
 				<h2>No posts yet</h2>
@@ -61,6 +74,18 @@ const formatDate = (date?: Date | string) => {
 			</div>
 		)}
 	</section>
+
+	{totalPages > 1 && (
+		<nav class="pagination" aria-label="Blog pages">
+			{currentPage > 1 && <a href={pageHref(currentPage - 1)}>Previous</a>}
+			<div class="page-links">
+				{Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+					<a href={pageHref(page)} class:list={[{ active: page === currentPage }]} aria-current={page === currentPage ? 'page' : undefined}>{page}</a>
+				))}
+			</div>
+			{currentPage < totalPages && <a href={pageHref(currentPage + 1)}>Next</a>}
+		</nav>
+	)}
 </main>
 
 <style>
@@ -120,6 +145,39 @@ const formatDate = (date?: Date | string) => {
 		gap: 1.5rem;
 	}
 
+	.tag-filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+		margin: 0 0 2rem;
+	}
+
+	.tag-filters a,
+	.pagination a {
+		padding: 0.7rem 0.95rem;
+		border: 1px solid rgba(255, 255, 255, 0.72);
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.72);
+		box-shadow: 0 8px 22px rgba(44, 62, 80, 0.08);
+		color: #456174;
+		font-size: 0.82rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-decoration: none;
+		text-transform: uppercase;
+		backdrop-filter: blur(12px);
+		transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+	}
+
+	.tag-filters a:hover,
+	.tag-filters a.active,
+	.pagination a:hover,
+	.pagination a.active {
+		background: rgba(224, 246, 255, 0.92);
+		box-shadow: 0 12px 30px rgba(44, 62, 80, 0.12);
+		transform: translateY(-2px);
+	}
+
 	.post-card,
 	.empty-state {
 		position: relative;
@@ -132,11 +190,9 @@ const formatDate = (date?: Date | string) => {
 	}
 
 	.post-card {
-		display: block;
 		min-height: 285px;
 		padding: 3.25rem 2rem 2rem;
 		color: inherit;
-		text-decoration: none;
 		transition: box-shadow 0.25s ease, transform 0.25s ease;
 	}
 
@@ -183,6 +239,15 @@ const formatDate = (date?: Date | string) => {
 		line-height: 1.05;
 	}
 
+	.post-card h2 a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.post-card h2 a:hover {
+		color: #256f91;
+	}
+
 	.description,
 	.empty-state p {
 		margin: 1rem 0 0;
@@ -200,7 +265,8 @@ const formatDate = (date?: Date | string) => {
 		list-style: none;
 	}
 
-	.tags li {
+	.tags a {
+		display: inline-flex;
 		padding: 0.42rem 0.7rem;
 		border: 1px solid rgba(44, 62, 80, 0.08);
 		border-radius: 999px;
@@ -208,6 +274,26 @@ const formatDate = (date?: Date | string) => {
 		color: #456174;
 		font-size: 0.78rem;
 		font-weight: 700;
+		text-decoration: none;
+		transition: background 0.2s ease, transform 0.2s ease;
+	}
+
+	.tags a:hover {
+		background: rgba(210, 242, 255, 0.96);
+		transform: translateY(-1px);
+	}
+
+	.pagination {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.75rem;
+		margin-top: 2.5rem;
+	}
+
+	.page-links {
+		display: flex;
+		gap: 0.5rem;
 	}
 
 	.empty-state {
@@ -230,6 +316,16 @@ const formatDate = (date?: Date | string) => {
 		.blog-hero,
 		.post-card {
 			border-radius: 20px;
+		}
+
+		.pagination {
+			align-items: stretch;
+			flex-direction: column;
+		}
+
+		.pagination a,
+		.page-links {
+			justify-content: center;
 		}
 	}
 </style>

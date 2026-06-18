@@ -1,8 +1,13 @@
 ---
 import Blogs from '../blogs/index.astro';
 import Layout from '../layouts/Layout.astro';
+import { getAllTags, getBlogPosts, paginatePosts } from '../lib/blog';
+
+const allPosts = await getBlogPosts();
+const { posts, currentPage, totalPages } = paginatePosts(allPosts, 1);
+const allTags = getAllTags(allPosts);
 ---
 
 <Layout title="Blogs | Damien Gasparina">
-	<Blogs />
+	<Blogs posts={posts} allTags={allTags} currentPage={currentPage} totalPages={totalPages} basePath="/blogs" />
 </Layout>
