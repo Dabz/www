@@ -9,11 +9,11 @@ type BlogPost = {
 	slug: string;
 };
 
-const postModules = import.meta.glob('./posts/*.md', { eager: true }) as Record<string, Omit<BlogPost, 'slug'>>;
+const postModules = import.meta.glob('./posts/*.mdx', { eager: true }) as Record<string, Omit<BlogPost, 'slug'>>;
 const posts = Object.entries(postModules)
 	.map(([path, post]) => ({
 		...post,
-		slug: path.split('/').pop()?.replace(/\.md$/, '') ?? '',
+		slug: path.split('/').pop()?.replace(/\.mdx$/, '') ?? '',
 	}))
 	.sort((a, b) => {
 		const aDate = a.frontmatter.pubDate ? new Date(a.frontmatter.pubDate).getTime() : 0;
@@ -58,7 +58,7 @@ const formatDate = (date?: Date | string) => {
 		)) : (
 			<div class="empty-state">
 				<h2>No posts yet</h2>
-				<p>Add Markdown files in <code>src/blogs/posts/*.md</code> to publish blog entries here.</p>
+				<p>Add MDX files in <code>src/blogs/posts/*.mdx</code> to publish blog entries here.</p>
 			</div>
 		)}
 	</section>
@@ -96,7 +96,7 @@ const formatDate = (date?: Date | string) => {
 
 	h1,
 	h2 {
-		font-family: 'Playfair Display', serif;
+		font-family: var(--font-playfair-display), serif;
 		color: #2c3e50;
 	}
 

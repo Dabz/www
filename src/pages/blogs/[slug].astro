@@ -2,10 +2,10 @@
 import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
-	const posts = import.meta.glob('../../blogs/posts/*.md', { eager: true });
+	const posts = import.meta.glob('../../blogs/posts/*.mdx', { eager: true });
 
 	return Object.entries(posts).map(([path, post]) => ({
-		params: { slug: path.split('/').pop()?.replace(/\.md$/, '') },
+		params: { slug: path.split('/').pop()?.replace(/\.mdx$/, '') },
 		props: { post },
 	}));
 }
@@ -79,7 +79,7 @@ const formattedDate = pubDate
 	h1 {
 		margin: 0;
 		color: #2c3e50;
-		font-family: 'Playfair Display', serif;
+		font-family: var(--font-playfair-display), serif;
 		font-size: clamp(2.75rem, 7vw, 5.75rem);
 		line-height: 0.95;
 	}
@@ -131,16 +131,39 @@ const formattedDate = pubDate
 	.content :global(h3) {
 		margin: 2rem 0 0.75rem;
 		color: #2c3e50;
-		font-family: 'Playfair Display', serif;
+		font-family: var(--font-playfair-display), serif;
 	}
 
 	.content :global(p) {
 		margin: 0 0 1.25rem;
 	}
 
+	.content :global(ul) {
+		margin: 0 0 1.25rem 1.25rem;
+	}
+
+	.content :global(hr) {
+		margin: 0 0 1.25rem 1.25rem;
+	}
+
 	.content :global(a) {
 		color: #256f91;
 		font-weight: 700;
+	}
+
+	.content :global(img) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		margin: 0 auto 1.5rem;
+	}
+	.content :global(.img-border) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		margin: 0 auto 1.5rem;
+		border-radius: 18px;
+		box-shadow: 0 14px 36px rgba(44, 62, 80, 0.12);
 	}
 
 	.content :global(code) {
