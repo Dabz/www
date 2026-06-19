@@ -1,0 +1,36 @@
+---
+import Blogs from '../../../../../blogs/index.astro';
+import Layout from '../../../../../layouts/Layout.astro';
+import { filterPostsByTag, getAllTags, getBlogPosts, paginatePosts, POSTS_PER_PAGE } from '../../../../../lib/blog';
+
+export async function getStaticPaths() {
+	const allPosts = await getBlogPosts();
+	const allTags = getAllTags(allPosts);
+
+	return allTags.flatMap((tag) => {
+		const filteredPosts = filterPostsByTag(allPosts, tag.slug);
+		const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE);
+
+		return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => {
+			const page = index + 2;
+
+			return {
+				params: { tag: tag.slug, page: String(page) },
+				props: { selectedTagLabel: tag.label },
+			};
+		});
+	});
+}
+
+const allPosts = await getBlogPosts();
+const allTags = getAllTags(allPosts);
+const selectedTag = Astro.params.tag ?? '';
+const selectedTagLabel = Astro.props.selectedTagLabel ?? allTags.find((tag) => tag.slug === selectedTag)?.label ?? selectedTag;
+const filteredPosts = filterPostsByTag(allPosts, selectedTag);
+const requestedPage = Number(Astro.params.page ?? 1);
+const { posts, currentPage, totalPages } = paginatePosts(filteredPosts, requestedPage);
+---
+
+<Layout title={`${selectedTagLabel} Blogs | Page ${currentPage} | Damien Gasparina`}>
+	<Blogs posts={posts} allTags={allTags} currentPage={currentPage} totalPages={totalPages} basePath={`/blogs/tag/${selectedTag}`} selectedTag={selectedTag} selectedTagLabel={selectedTagLabel} />
+</Layout>
